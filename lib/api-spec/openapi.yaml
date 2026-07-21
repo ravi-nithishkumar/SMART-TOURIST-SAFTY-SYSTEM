@@ -1,0 +1,536 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Tourist Safety System API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: destinations
+    description: Destination safety information
+  - name: alerts
+    description: Safety alerts and incidents
+  - name: emergency-contacts
+    description: Emergency contact numbers
+  - name: incidents
+    description: User-reported incidents
+  - name: tips
+    description: Safety tips
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /destinations:
+    get:
+      operationId: listDestinations
+      tags: [destinations]
+      summary: List all destinations
+      responses:
+        "200":
+          description: List of destinations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Destination"
+    post:
+      operationId: createDestination
+      tags: [destinations]
+      summary: Create a destination
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DestinationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Destination"
+
+  /destinations/{id}:
+    get:
+      operationId: getDestination
+      tags: [destinations]
+      summary: Get a destination by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Destination details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Destination"
+        "404":
+          description: Not found
+
+  /destinations/summary:
+    get:
+      operationId: getDestinationsSummary
+      tags: [destinations]
+      summary: Get safety summary stats across destinations
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DestinationSummary"
+
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List safety alerts
+      responses:
+        "200":
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+    post:
+      operationId: createAlert
+      tags: [alerts]
+      summary: Create a safety alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /alerts/recent:
+    get:
+      operationId: getRecentAlerts
+      tags: [alerts]
+      summary: Get recent alerts (last 7 days)
+      responses:
+        "200":
+          description: Recent alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+
+  /emergency-contacts:
+    get:
+      operationId: listEmergencyContacts
+      tags: [emergency-contacts]
+      summary: List emergency contacts
+      responses:
+        "200":
+          description: List of emergency contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmergencyContact"
+    post:
+      operationId: createEmergencyContact
+      tags: [emergency-contacts]
+      summary: Create an emergency contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmergencyContactInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmergencyContact"
+
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List reported incidents
+      responses:
+        "200":
+          description: List of incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Report a new incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    get:
+      operationId: getIncident
+      tags: [incidents]
+      summary: Get an incident by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incident details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "404":
+          description: Not found
+
+  /incidents/stats:
+    get:
+      operationId: getIncidentStats
+      tags: [incidents]
+      summary: Incident statistics by type and destination
+      responses:
+        "200":
+          description: Incident stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentStats"
+
+  /tips:
+    get:
+      operationId: listTips
+      tags: [tips]
+      summary: List safety tips
+      responses:
+        "200":
+          description: List of tips
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SafetyTip"
+    post:
+      operationId: createTip
+      tags: [tips]
+      summary: Create a safety tip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SafetyTipInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SafetyTip"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Destination:
+      type: object
+      required: [id, name, country, safetyRating, riskLevel, description, imageUrl, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        country:
+          type: string
+        safetyRating:
+          type: number
+          description: Safety score from 1 to 10
+        riskLevel:
+          type: string
+          enum: [low, moderate, high, extreme]
+        description:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        travelAdvisory:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    DestinationInput:
+      type: object
+      required: [name, country, safetyRating, riskLevel, description]
+      properties:
+        name:
+          type: string
+        country:
+          type: string
+        safetyRating:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, moderate, high, extreme]
+        description:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        travelAdvisory:
+          type: ["string", "null"]
+
+    DestinationSummary:
+      type: object
+      required: [totalDestinations, avgSafetyRating, byRiskLevel, totalAlerts, totalIncidents]
+      properties:
+        totalDestinations:
+          type: integer
+        avgSafetyRating:
+          type: number
+        byRiskLevel:
+          type: object
+          properties:
+            low:
+              type: integer
+            moderate:
+              type: integer
+            high:
+              type: integer
+            extreme:
+              type: integer
+          required: [low, moderate, high, extreme]
+        totalAlerts:
+          type: integer
+        totalIncidents:
+          type: integer
+
+    Alert:
+      type: object
+      required: [id, title, description, severity, destinationId, destinationName, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [info, warning, danger, critical]
+        destinationId:
+          type: integer
+        destinationName:
+          type: string
+        isActive:
+          type: boolean
+        expiresAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AlertInput:
+      type: object
+      required: [title, description, severity, destinationId]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [info, warning, danger, critical]
+        destinationId:
+          type: integer
+        expiresAt:
+          type: ["string", "null"]
+
+    EmergencyContact:
+      type: object
+      required: [id, country, serviceName, phoneNumber, serviceType, createdAt]
+      properties:
+        id:
+          type: integer
+        country:
+          type: string
+        serviceName:
+          type: string
+        phoneNumber:
+          type: string
+        serviceType:
+          type: string
+          enum: [police, ambulance, fire, coastguard, embassy, tourist-police, general]
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    EmergencyContactInput:
+      type: object
+      required: [country, serviceName, phoneNumber, serviceType]
+      properties:
+        country:
+          type: string
+        serviceName:
+          type: string
+        phoneNumber:
+          type: string
+        serviceType:
+          type: string
+          enum: [police, ambulance, fire, coastguard, embassy, tourist-police, general]
+        description:
+          type: ["string", "null"]
+
+    Incident:
+      type: object
+      required: [id, title, description, incidentType, destinationId, destinationName, status, reportedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        incidentType:
+          type: string
+          enum: [theft, assault, scam, natural-disaster, health, traffic, terrorism, other]
+        destinationId:
+          type: integer
+        destinationName:
+          type: string
+        reporterName:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, verified, resolved, dismissed]
+        reportedAt:
+          type: string
+
+    IncidentInput:
+      type: object
+      required: [title, description, incidentType, destinationId]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        incidentType:
+          type: string
+          enum: [theft, assault, scam, natural-disaster, health, traffic, terrorism, other]
+        destinationId:
+          type: integer
+        reporterName:
+          type: ["string", "null"]
+
+    IncidentStats:
+      type: object
+      required: [byType, byDestination, total]
+      properties:
+        total:
+          type: integer
+        byType:
+          type: array
+          items:
+            type: object
+            required: [type, count]
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+        byDestination:
+          type: array
+          items:
+            type: object
+            required: [destinationName, count]
+            properties:
+              destinationName:
+                type: string
+              count:
+                type: integer
+
+    SafetyTip:
+      type: object
+      required: [id, title, content, category, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+          enum: [general, transportation, accommodation, health, money, communication, cultural, emergency]
+        destinationId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    SafetyTipInput:
+      type: object
+      required: [title, content, category]
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+          enum: [general, transportation, accommodation, health, money, communication, cultural, emergency]
+        destinationId:
+          type: ["integer", "null"]
